@@ -1,0 +1,36 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Datasets, caches, checkpoints, and generated runs
+data/
+datasets/
+UrbanSound8K/
+emergency_sound_results/
+emergency_sound/
+panns_source/
+*.wav
+*.flac
+*.mp3
+*.pt
+*.pth
+*.npy
+*.npz
+
+# Large archives and presentation recordings
+*.zip
+*.mp4
+*.mov
+
+# Operating-system files
+.DS_Store
+Thumbs.db

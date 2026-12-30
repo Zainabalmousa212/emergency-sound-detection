@@ -1,0 +1,13 @@
+# Core dependencies; observed versions are recorded in environment-recorded.json.
+# Install a PyTorch build appropriate for the runtime's CPU/CUDA configuration.
+torch
+numpy
+pandas
+librosa
+soundfile
+scipy
+matplotlib
+scikit-learn
+torchlibrosa
+ipython
+jupyterlab
