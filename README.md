@@ -2,7 +2,7 @@
 
 Deep learning classification of short urban recordings into **Other**, **Siren**, and **Gunshot**. This ARTI 402 team project compares a CNN trained on Log-Mel spectrograms or MFCCs with a frozen **PANNs Cnn14_16k** backbone, and studies how background-noise augmentation affects classification and alarm performance.
 
-[View the notebook](emergency_sound_detection.ipynb) · [Read the report](Group5_Report_Emergency_Sound_Detection.pdf) · [View the slides](Group5_Presentation_Emergency_Sound_Detection.pptx) · [Open on Kaggle](https://www.kaggle.com/code/zainabalmousa1/emergency-sound-notebook)
+[Training notebook](emergency_sound_training.ipynb) · [Evaluation notebook](emergency_sound_detection.ipynb) · [Read the report](Group5_Report_Emergency_Sound_Detection.pdf) · [View the slides](Group5_Presentation_Emergency_Sound_Detection.pptx) · [Open on Kaggle](https://www.kaggle.com/code/zainabalmousa1/emergency-sound-notebook)
 
 ## Approach
 
@@ -38,26 +38,61 @@ Classification and alarm performance use different decision rules. At 0 dB, E2 h
 
 | File | Purpose |
 | --- | --- |
-| `emergency_sound_detection.ipynb` | Project implementation and saved outputs |
+| `emergency_sound_training.ipynb` | Complete E1–E6 training implementation recovered from Kaggle Version 11 |
+| `emergency_sound_detection.ipynb` | Final held-out evaluation and saved outputs |
 | `Group5_Report_Emergency_Sound_Detection.pdf` | Submitted report, methods, results, and references |
 | `Group5_Presentation_Emergency_Sound_Detection.pptx` | Project presentation |
 | `evaluation_summary.csv` | Existing 18-row evaluation summary exported from notebook outputs |
 | `metric_comparison.png` | Existing comparison figure extracted from notebook outputs |
 | `requirements.txt` | Core notebook dependencies |
 | `environment-recorded.json` | Package versions recorded in the original Kaggle execution |
+| `kaggle-training-source.json` | Training source version, hash, and export changes |
 
-## Using the notebook
+## Training and evaluation
 
-**Kaggle is the intended environment.** The notebook contains Kaggle-specific input, output, and PANNs source paths.
+**Kaggle is the intended environment.** Both notebooks contain Kaggle-specific paths.
+The full training implementation was recovered from [Kaggle Version 11](https://www.kaggle.com/code/zainabalmousa1/emergency-sound-notebook?scriptVersionId=375932585),
+whose saved outputs show completion of E1–E6 across ten folds. The latest project export
+is retained for its final held-out evaluation. These are two stages of the same project.
 
-1. Open the linked Kaggle notebook, or import this `.ipynb` into Kaggle.
-2. Attach [UrbanSound8K](https://www.kaggle.com/datasets/chrisfilo/urbansound8k). Enable internet access and select a GPU accelerator. The saved execution used an NVIDIA Tesla T4.
-3. For the reported held-out evaluation, also attach the team's saved run artifacts. The supplied notebook output identifies the Kaggle input `alreemmoeed/runs-seed42-zip`, containing `separate_experiments_seed42_v1`. Access and availability depend on that Kaggle input. Each of the 60 run directories must include its `best.pt` checkpoint and `validation_predictions.csv`; Section 10 discovers these directories under `/kaggle/input` and `/kaggle/working`.
-4. Review the configuration before executing cells. Data preparation, feature extraction, model definitions, and evaluation are provided. PANNs setup clones its official implementation and obtains the pretrained checkpoint when required.
+### Train all six configurations
 
-**Reproduction scope:** This exported notebook retains an E1/E3 development runner in Section 9 with `PILOT=True`, fold 10, seed 42, and a three-epoch limit. Section 6 retains training-augmentation implementation notes; the complete E2/E4/E5/E6 training runner used to create the reported artifacts is absent from this ZIP. Section 10 evaluates previously saved runs. Running every cell in a fresh session without those artifacts will not reproduce the full six-configuration benchmark. Setting `PILOT=False` alone does not supply the missing training integration.
+1. Import `emergency_sound_training.ipynb` into Kaggle. Attach
+   [UrbanSound8K](https://www.kaggle.com/datasets/chrisfilo/urbansound8k), enable internet
+   access, and select a GPU. Version 11 reports a T4 ×2 runtime; its code selects a CUDA
+   device and does not require multi-GPU execution.
+2. Run Sections 1–8 for validation, splits, audio preprocessing, features, augmentation,
+   model definitions, and training utilities. PANNs setup obtains its official implementation
+   and pretrained checkpoint. No saved-run recovery dataset is needed for fresh training.
+3. Run the Section 9 shared setup and cache optimization, then the separate E1–E6 cells
+   in order. E5 prepares clean PANNs embeddings once. The default protocol is seed 42,
+   ten folds, at most 30 epochs, and early-stopping patience 7.
+4. Save the generated run directory
+   `/kaggle/working/emergency_sound/runs/separate_experiments_seed42_v1`. The original
+   runner skips completed runs after verifying the required files, rejects protocol changes
+   in the same session directory, and archives incomplete attempts before restarting a fold.
 
-The package list can be installed with `pip install -r requirements.txt` in a suitable Python environment. Opening a local Jupyter session is possible, but execution also requires adapting Kaggle paths and supplying the dataset and saved artifacts. `environment-recorded.json` records observed versions rather than promising a fully locked environment.
+### Evaluate saved runs
+
+1. Import `emergency_sound_detection.ipynb` into a Kaggle notebook with UrbanSound8K.
+   Attach the 60 runs produced by the training notebook, or the team's original saved-run
+   input. The saved output identifies the original input as `alreemmoeed/runs-seed42-zip`;
+   it is private in the public Kaggle view, so access is required to use those artifacts.
+2. Run the data preparation, features, model definitions, and evaluation helper cells.
+   **Skip Section 9**, which preserves the legacy E1/E3 pilot runner from the final export.
+3. Run Section 10 to discover the 60 `E1`–`E6` fold directories under `/kaggle/input` or
+   `/kaggle/working`. Each run needs `best.pt` and `validation_predictions.csv`.
+   Keep only one complete 60-run root visible, as required by the original discovery cell.
+   Section 11 generates the analysis text and diagnostic figure.
+
+The full training source is now included. Original saved checkpoints are excluded from
+GitHub because of their size; obtain them with authorized access on Kaggle or generate
+new runs with the training notebook. Fresh training has not been executed during this
+repository update, and identical numerical results are not guaranteed across environments.
+
+Install core packages with `pip install -r requirements.txt` in a suitable environment.
+Local execution requires adapting Kaggle paths. `environment-recorded.json` records observed
+versions rather than a fully locked environment.
 
 ## Scope and limitations
 
@@ -66,7 +101,7 @@ The package list can be installed with `pip install -r requirements.txt` in a su
 - The Gunshot class is small. Potential overlap between AudioSet pretraining data and UrbanSound8K evaluation recordings was not independently audited.
 - The repository excludes raw audio, pretrained weights, trained checkpoints, feature caches, and the large presentation video. Dataset and pretrained-model sources are linked below.
 
-The GitHub notebook copy updates introductory and summary markdown, fills the team-name placeholder from the report, and removes three embedded audio players. Executable code, metric tables, and plots are preserved. The report and slides are unchanged from the supplied files.
+The evaluation notebook preserves its executable cells, metric tables, and plots. The training notebook preserves all retained Version 11 executable cells exactly, with saved training outputs. Its mandatory session-recovery cell and two session inventory cells are omitted so fresh training does not require an earlier run archive; the old evaluation sections are supplied separately in the evaluation notebook. Introductory/status markdown is updated and embedded audio players are removed. The report and slides remain unchanged. Source details are recorded in `kaggle-training-source.json`.
 
 ## Team
 
@@ -81,4 +116,4 @@ The GitHub notebook copy updates introductory and summary markdown, fills the te
 - Kong et al. *PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition.* IEEE/ACM TASLP, 2020. [DOI](https://doi.org/10.1109/TASLP.2020.3030497) · [Official code](https://github.com/qiuqiangkong/audioset_tagging_cnn) · [Pretrained models](https://zenodo.org/records/3987831).
 - [Project implementation on Kaggle](https://www.kaggle.com/code/zainabalmousa1/emergency-sound-notebook).
 
-UrbanSound8K is attributed to its original authors and Freesound contributors. Obtain it under its stated CC BY-NC 3.0 terms and retain its credits and notices. PANNs code and pretrained weights retain their respective upstream terms. No additional license is assigned to the team's code, report, or slides in this repository.
+UrbanSound8K is attributed to its original authors and Freesound contributors. Obtain it under its stated CC BY-NC 3.0 terms and retain its credits and notices. PANNs code and pretrained weights retain their respective upstream terms. The Kaggle source declares the project notebook under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). That declaration is recorded as source attribution; no additional license is assigned to the report or slides here.
